@@ -23,8 +23,12 @@ logger = logging.getLogger(__name__)
 
 MIGRATIONS_DIR = PROJECT_ROOT / "sql" / "migrations"
 
-# Tables the migrations are expected to create (used for the final check).
-EXPECTED_TABLES = ("pipeline_runs", "rejected_records")
+# Tables and views the migrations are expected to create (used for the final check).
+# information_schema.tables lists views as well as tables.
+EXPECTED_TABLES = (
+    "pipeline_runs", "rejected_records",
+    "v_hourly_environment", "v_air_quality_rolling", "v_daily_summary", "v_pipeline_status",
+)
 
 
 def migration_files(directory: Path = MIGRATIONS_DIR) -> list[Path]:
@@ -41,8 +45,16 @@ def apply_migrations() -> None:
         sql = path.read_text(encoding="utf-8")
         # engine.begin() opens a transaction and commits it at the end of the
         # block, or rolls everything back if any statement fails.
+        # The file is sent through a plain driver cursor with NO parameters:
+        # with parameters, psycopg2 treats every "%" in the text (even inside a
+        # SQL comment) as a placeholder and fails. Migration files are trusted
+        # project files, so no parameter substitution is needed.
         with engine.begin() as conn:
-            conn.exec_driver_sql(sql)
+            cursor = conn.connection.driver_connection.cursor()
+            try:
+                cursor.execute(sql)
+            finally:
+                cursor.close()
         logger.info("Applied %s", path.name)
 
     with engine.connect() as conn:
@@ -57,7 +69,7 @@ def apply_migrations() -> None:
     missing = [t for t in EXPECTED_TABLES if t not in existing]
     if missing:
         raise RuntimeError(f"Migration finished but tables are missing: {missing}")
-    logger.info("Verified tables exist: %s", ", ".join(EXPECTED_TABLES))
+    logger.info("Verified %d tables/views exist: %s", len(EXPECTED_TABLES), ", ".join(EXPECTED_TABLES))
 
 
 if __name__ == "__main__":
