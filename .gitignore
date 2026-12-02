@@ -1,0 +1,17 @@
+# --- Secrets: never commit real credentials -------------------------------
+.env
+
+# --- Python ------------------------------------------------------------------
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Local working files -----------------------------------------------------
+# Student 2's database dump is kept locally for restoring the database.
+# Student 2 commits the official copy from her own account (sql/ folder),
+# so this root-level copy must not be committed by anyone else.
+/uqu_weather_schema.sql
+
+# Pipeline log files
+logs/
