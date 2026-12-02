@@ -16,10 +16,14 @@ Sources (same endpoints and variables that Student 1 verified in Step 1):
 Changes compared with Student 1's ingest.py, found during the Stage 1 review:
     * NASA POWER is requested with time-standard=UTC. Without it the API answers
       in Local Solar Time, while ingest.py treated the timestamps as UTC.
-    * NASA POWER uses a 30-day look-back window instead of a fixed 3-day window
-      ending 7 days ago, because hourly solar data is published with a lag of
-      more than a week. Re-fetching the window every run lets the upsert fill
-      rows that were still missing (-999) in earlier runs.
+    * NASA POWER uses a 150-day look-back window instead of a fixed 3-day
+      window ending 7 days ago. Measured on 2026-12-02 with
+      tools/check_nasa_latency.py, the newest real hourly value was
+      2026-08-31 23:00 UTC (92 days old), and the data ended exactly at a month
+      boundary, so the source (SYN1DEG) appears to be published in monthly
+      batches about three months late. Re-fetching 150 days every run covers
+      that lag plus the next batch, and the upsert fills hours that were still
+      missing (-999) in earlier runs.
     * Only errors that can succeed on a retry are retried: network failures,
       timeouts, HTTP 429 (rate limited) and 5xx (server errors). A 4xx error
       such as 400 Bad Request means our request is wrong, so it fails at once.
@@ -61,7 +65,9 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 WEATHER_PAST_DAYS = 2
 AIR_QUALITY_PAST_DAYS = 2
 FLOOD_PAST_DAYS = 7
-SOLAR_LOOKBACK_DAYS = 30
+# NASA POWER hourly solar lags about 92 days (measured 2026-12-02); 150 days
+# covers the lag plus one more monthly batch. See tools/check_nasa_latency.py.
+SOLAR_LOOKBACK_DAYS = 150
 
 
 class ExtractError(RuntimeError):
