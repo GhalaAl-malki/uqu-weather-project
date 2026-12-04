@@ -9,7 +9,7 @@ Data Engineering course project — Umm Al-Qura University, Computer and Network
 
 | Stage | Owner | Main files |
 |---|---|---|
-| 1. Data generation & source containerization | Student 1 (Ghala Al-malki) | `ingest.py`, `Dockerfile`, `test_*.py` |
+| 1. Data generation & source containerization | Student 1 (Ghala Al-malki) | `ingest.py`, `Dockerfile`, `test_*.py`, 'requirements.txt', 'data/*.csv |
 | 2. Database & storage architecture | Student 2 | `uqu_weather_schema.sql`, ER diagram |
 | 3–4. Ingestion, orchestration & transformation | Student 3 (Ghala Almasoudi) | `pipeline/`, `sql/migrations/`, `tests/`, `tools/` |
 | 5. Data serving & dashboard | Student 4 | — (next stage) |
