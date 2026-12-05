@@ -74,7 +74,7 @@ docker run --rm -v "${PWD}/data:/app/data" uqu-weather-ingest
 [OK] solar: 96 rows -> data\solar.csv
 ```
 
-References:
+## References:
 
 Open-Meteo Weather API: https://api.open-meteo.com/v1/forecast
 
