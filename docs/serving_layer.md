@@ -1,4 +1,4 @@
-# Handover to Student 4: serving layer for the dashboard
+# Serving layer for the dashboard (Step 5)
 
 Everything the dashboard needs is in the PostgreSQL database `uqu_weather_db`.
 The pipeline keeps it up to date automatically (weather and air quality every

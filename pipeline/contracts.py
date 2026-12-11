@@ -12,7 +12,7 @@ genuine extreme weather. For instance, PM10 above 300 ug/m3 is real during dust
 storms (347 ug/m3 was observed in the 2026-12-02 sample), so the PM10 limit is
 set far higher.
 
-Each column's dtype and numeric precision mirror Student 2's table definition,
+Each column's dtype and numeric precision mirror Amerah Hassanien's table definition,
 so a value that passes here also fits the database column.
 """
 from __future__ import annotations

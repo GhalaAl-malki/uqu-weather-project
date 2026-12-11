@@ -7,7 +7,7 @@ variables are loaded from a ``.env`` file in the project root (see
 same code runs unchanged on any teammate's laptop or inside Docker.
 
 The campus coordinates are deliberately NOT configured here: they already live
-in Student 2's ``locations`` table, which is the single source of truth.
+in Amerah Hassanien's ``locations`` table, which is the single source of truth.
 """
 from __future__ import annotations
 

@@ -11,7 +11,7 @@ Flow "uqu-etl" (one run):
     * process_source tasks run in parallel; each one is independent, so a
       failing source does not stop the others.
     * Two layers of retry:
-        - inside extract, fast HTTP retries (1 s, 2 s, 4 s) for brief glitches;
+        - inside extract, fast HTTP retries (up to 3 attempts, 1 s then 2 s apart) for brief glitches;
         - here, Prefect re-runs a failed source task up to 2 more times,
           60 s apart, for longer outages. Every attempt is recorded in
           pipeline_runs, so the history shows failures and recoveries.

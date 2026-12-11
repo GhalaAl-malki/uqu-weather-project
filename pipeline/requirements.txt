@@ -1,10 +1,13 @@
-# Dependencies for the Student 3 ingestion & transformation pipeline.
-# Student 1's root requirements.txt (for ingest.py) is left unchanged.
+# Dependencies for Ghala Almasoudi's ingestion & transformation pipeline.
+# Ghala Al-Malki's root requirements.txt (for ingest.py) is left unchanged.
 pandas>=2.2.3
 requests>=2.31.0
 SQLAlchemy>=2.0.36
 psycopg2-binary>=2.9.10
 python-dotenv>=1.0.1
+
+# Formal validation schemas (pipeline/schemas.py)
+pandera>=0.24
 
 # Orchestration (scheduling, retries, run history UI)
 prefect>=3.9

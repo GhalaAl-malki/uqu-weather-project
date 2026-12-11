@@ -11,6 +11,10 @@ Two kinds of failure are handled differently, on purpose:
   row with no measurements at all) reject only the affected rows. Each
   rejected row keeps its original values and the name of every rule it broke,
   so it can be stored in rejected_records and explained later.
+
+Finally, the rows that will be loaded are checked against the Pandera schema
+of their table (pipeline.schemas), built from the same contract. This is a
+formal gate: if any of them breaks a schema rule, the batch stops.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ import math
 import pandas as pd
 
 from pipeline.contracts import Contract
+from pipeline.schemas import SchemaErrors, schema_for
 
 
 class ContractViolation(ValueError):
@@ -91,6 +96,16 @@ def validate(df: pd.DataFrame, contract: Contract) -> ValidationResult:
         if rule.decimals is not None:
             valid[rule.name] = valid[rule.name].round(rule.decimals)
 
+    # ---- formal gate: the rows to be loaded must satisfy the Pandera schema --
+    valid = valid.reset_index(drop=True)
+    try:
+        schema_for(contract).validate(valid, lazy=True)
+    except SchemaErrors as exc:
+        cases = exc.failure_cases[["column", "check", "failure_case"]].head(5).to_dict("records")
+        raise ContractViolation(
+            f"{contract.table}: rows about to be loaded broke the Pandera schema: {cases}"
+        ) from exc
+
     rejected_rows = df.loc[bad]
     rejected = pd.DataFrame(
         {
@@ -101,4 +116,4 @@ def validate(df: pd.DataFrame, contract: Contract) -> ValidationResult:
             "reason": ["; ".join(reasons.at[i]) for i in rejected_rows.index],
         }
     )
-    return ValidationResult(valid=valid.reset_index(drop=True), rejected=rejected)
+    return ValidationResult(valid=valid, rejected=rejected)

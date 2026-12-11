@@ -1,7 +1,7 @@
 -- ============================================================================
--- Migration 001: pipeline tracking tables (Student 3)
+-- Migration 001: pipeline tracking tables (Ghala Almasoudi)
 --
--- Adds two NEW tables. Student 2's five tables (locations, weather,
+-- Adds two NEW tables. Amerah Hassanien's five tables (locations, weather,
 -- air_quality, flood, solar) are not modified.
 --
 --   pipeline_runs     one row per dataset per pipeline run: when it ran,

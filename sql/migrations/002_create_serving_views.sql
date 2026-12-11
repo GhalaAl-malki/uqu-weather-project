@@ -1,9 +1,9 @@
 -- ============================================================================
--- Migration 002: serving views for the dashboard (Student 4)
+-- Migration 002: serving views for the dashboard (Retaj Alhazmi)
 --
 -- Views are saved SQL queries: they store no data of their own and always
 -- show the current contents of the tables, so newly ingested rows appear in
--- the dashboard automatically. Student 4 can read these views with simple
+-- the dashboard automatically. Retaj Alhazmi can read these views with simple
 -- SELECTs instead of re-writing joins and window functions in Python.
 --
 --   v_hourly_environment   one row per local hour: weather + air quality +

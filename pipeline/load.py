@@ -1,5 +1,5 @@
 """
-Load stage: write a validated table into Student 2's database table with an
+Load stage: write a validated table into Amerah Hassanien's database table with an
 idempotent upsert, and record what happened in pipeline_runs / rejected_records.
 
 How the upsert works (ELT pattern: Python stages, SQL merges):
@@ -15,7 +15,7 @@ How the upsert works (ELT pattern: Python stages, SQL merges):
                WHERE old values IS DISTINCT FROM new values
            RETURNING (xmax = 0) AS inserted
 
-       * ON CONFLICT uses Student 2's UNIQUE constraint, so a timestamp that
+       * ON CONFLICT uses Amerah Hassanien's UNIQUE constraint, so a timestamp that
          already exists is updated instead of duplicated. Re-running the same
          data therefore changes nothing (idempotent).
        * COALESCE means a later NULL never erases a value we already have.

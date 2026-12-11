@@ -126,6 +126,6 @@ Open-Meteo data attribution: CC BY 4.0.
 - Course: Data Engineering
 - Project: Weather and Air Quality at UQU
 - Study Location: Al-Abdiyah Campus, Makkah
-- Responsibility: Student 4 — Data Serving and Interactive Dashboard
+- Responsibility: Retaj Alhazmi — Data Serving and Interactive Dashboard
 - Year: 2026
 
