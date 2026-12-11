@@ -1,6 +1,6 @@
 """
 Transform stage: turn each raw API response into a clean table whose columns
-match Student 2's database table exactly.
+match Amerah Hassanien's database table exactly.
 
 For every source this module:
     1. checks the response structure (the "shape contract"): required keys are
@@ -143,7 +143,7 @@ def _open_meteo_hourly(
 
     # Open-Meteo sends local times such as "2026-12-02T14:00" (timezone=Asia/Riyadh).
     # The target columns are "timestamp without time zone", holding local time,
-    # which is exactly how Student 2 stored the existing rows.
+    # which is exactly how Amerah Hassanien stored the existing rows.
     frame["observed_at"] = pd.to_datetime(frame.pop("time"), format="%Y-%m-%dT%H:%M")
 
     # Hours after "now" are forecasts, not observations: keep them out.

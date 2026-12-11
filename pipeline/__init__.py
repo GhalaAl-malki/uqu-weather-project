@@ -1,1 +1,1 @@
-"""UQU weather pipeline: automated ingestion, transformation and loading (Student 3)."""
+"""UQU weather pipeline: automated ingestion, transformation and loading (Ghala Almasoudi)."""

@@ -6,14 +6,14 @@ that is the job of the transform stage. Keeping the raw response untouched
 here means we can always see exactly what a source sent us (provenance), and
 we can save real responses as test fixtures.
 
-Sources (same endpoints and variables that Student 1 verified in Step 1):
+Sources (same endpoints and variables that Ghala Al-Malki verified in Step 1):
 
     weather      Open-Meteo Forecast API      hourly   temperature, rain, wind, visibility
     air_quality  Open-Meteo Air Quality API   hourly   PM10, PM2.5
     flood        Open-Meteo Flood API         daily    river discharge
     solar        NASA POWER hourly API        hourly   all-sky surface shortwave radiation
 
-Changes compared with Student 1's ingest.py, found during the Stage 1 review:
+Changes compared with Ghala Al-Malki's ingest.py, found during the Step 1 review:
     * NASA POWER is requested with time-standard=UTC. Without it the API answers
       in Local Solar Time, while ingest.py treated the timestamps as UTC.
     * NASA POWER uses a 150-day look-back window instead of a fixed 3-day
@@ -79,7 +79,7 @@ class ExtractError(RuntimeError):
 # ----------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Location:
-    """One row of Student 2's locations table."""
+    """One row of Amerah Hassanien's locations table."""
     location_id: int
     name: str
     latitude: float

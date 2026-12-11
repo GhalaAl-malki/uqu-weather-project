@@ -15,7 +15,7 @@ from pipeline.config import Settings, load_settings
 
 logger = logging.getLogger(__name__)
 
-# The five tables designed by Student 2, in foreign-key order.
+# The five tables designed by Amerah Hassanien, in foreign-key order.
 PROJECT_TABLES = ("locations", "weather", "air_quality", "flood", "solar")
 
 

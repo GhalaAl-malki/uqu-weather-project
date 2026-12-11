@@ -7,12 +7,12 @@ interactive dashboard.
 
 Data Engineering course project — Umm Al-Qura University, Computer and Network Engineering.
 
-| Stage | Owner | Main files |
+| Step | Owner | Main files |
 |---|---|---|
-| 1. Data generation & source containerization | Student 1 (Ghala Al-malki) | `ingest.py`, `Dockerfile`, `test_*.py`, `requirements.txt`, `data/*.csv` |
-| 2. Database & storage architecture | Student 2 | `uqu_weather_schema.sql`, ER diagram |
-| 3–4. Ingestion, orchestration & transformation | Student 3 (Ghala Almasoudi) | `pipeline/`, `sql/migrations/`, `tests/`, `tools/` |
-| 5. Data serving & dashboard | Student 4 | — (next stage) |
+| 1. Data generation & source containerization | Ghala Al-Malki | `ingest.py`, `Dockerfile`, `test_*.py`, `requirements.txt`, `data/*.csv` |
+| 2. Database & storage architecture | Amerah Hassanien | `sql/schema/uqu_weather_schema.sql`, `docs/` (ER diagram) |
+| 3–4. Ingestion, orchestration, transformation & validation | Ghala Almasoudi | `pipeline/`, `sql/migrations/`, `tests/`, `tools/` |
+| 5. Data serving & interactive dashboard | Retaj Alhazmi | `dashboard/`, `.streamlit/` |
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
     subgraph Pipeline["pipeline/ (Prefect flow 'uqu-etl')"]
         E[extract.py<br/>HTTP + retries]
         T[transform.py<br/>flatten, types, filters]
-        V[validate.py + contracts.py<br/>data contracts]
+        V[validate.py + contracts.py + schemas.py<br/>data contracts, Pandera schemas]
         L[load.py<br/>staging + upsert]
     end
 
@@ -44,7 +44,7 @@ flowchart LR
     V -- valid rows --> L --> TBL
     V -- invalid rows --> TRK
     L -- run status --> TRK
-    TBL --> VW --> D[Streamlit dashboard<br/>Student 4]
+    TBL --> VW --> D[Streamlit dashboard<br/>dashboard/app.py]
 ```
 
 **Flow run:** `ensure_schema → get_locations → process_source × 4` (sources run in parallel).
@@ -68,7 +68,8 @@ pipeline/
   extract.py       calls the 4 APIs, retries, returns raw JSON
   contracts.py     data contracts: ranges, nullability, cross-column rules
   transform.py     raw JSON -> tables shaped like the database tables
-  validate.py      applies contracts, splits valid / rejected rows
+  schemas.py       Pandera schemas generated from the contracts
+  validate.py      applies contracts, splits valid / rejected rows, Pandera gate
   load.py          staging table + ON CONFLICT upsert, run tracking
   run.py           one pipeline run in plain Python
   flows.py         Prefect flow, retries, schedules
@@ -78,22 +79,27 @@ sql/migrations/
   002_create_serving_views.sql     views for the dashboard
 tests/
   fixtures/        real API responses saved on 2026-12-02
-  conftest.py, test_transform.py   unit tests (no internet or DB needed)
+  conftest.py, test_transform.py, test_schemas.py   22 unit tests (no internet or DB needed)
 tools/
   check_nasa_latency.py            measures NASA POWER publication lag
+sql/schema/
+  uqu_weather_schema.sql           Step 2 database (pg_dump)
+dashboard/
+  app.py                           Streamlit dashboard (Step 5)
+  requirements.txt, README.md
 docs/
-  serving_layer.md                 handover for the dashboard (Student 4)
+  serving_layer.md                 the four serving views, for the dashboard
 ```
 
-Student 1's `ingest.py`, `Dockerfile` and `test_*.py` exploration scripts are
-kept unchanged as the Stage 1 deliverable.
+The Step 1 `ingest.py`, `Dockerfile` and `test_*.py` scripts are kept unchanged
+as the Step 1 deliverable.
 
 ---
 
 ## Setup (Windows, PowerShell)
 
 Requirements: Python 3.13, PostgreSQL 18 (with the `uqu_weather_db` database
-restored from Student 2's dump), Git.
+restored from `sql/schema/uqu_weather_schema.sql`), Git.
 
 ```powershell
 cd uqu-weather-project
@@ -105,7 +111,7 @@ pip install -r pipeline\requirements.txt
 Copy-Item .env.example .env       # then set DB_PASSWORD in .env
 python -m pipeline.db             # check the database connection
 python -m pipeline.migrate        # create tracking tables and views
-pytest                            # 13 unit tests
+pytest                            # 22 unit tests
 ```
 
 `.env` is git-ignored, so credentials are never committed.
@@ -129,24 +135,39 @@ prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api
 python -m pipeline.flows serve
 ```
 
+## Dashboard (Step 5)
+
+```powershell
+pip install -r dashboard\requirements.txt
+streamlit run dashboard\app.py                  # opens http://localhost:8501
+```
+
+The dashboard reads the four serving views and refreshes every two minutes.
+See `dashboard/README.md` for details.
+
 ---
 
 ## Key design decisions
 
 * **Idempotent loads.** Rows are copied to a temporary staging table and merged
   with `INSERT … ON CONFLICT (location_id, observed_at) DO UPDATE`, using the
-  UNIQUE constraints from Stage 2. Re-running the same data inserts and updates
+  UNIQUE constraints from Step 2. Re-running the same data inserts and updates
   nothing. `COALESCE` prevents a later NULL from erasing a known value, and
   `IS DISTINCT FROM` skips unchanged rows. `RETURNING (xmax = 0)` gives exact
   inserted/updated counts.
 * **Overlapping windows.** Each run re-fetches recent history (2 days weather
   and air quality, 7 days flood, 150 days solar), so revised values replace
   earlier forecast values automatically.
+* **Data contracts enforced with Pandera.** `contracts.py` holds every rule
+  once (ranges, NOT NULL, units, rain ≤ precipitation, PM2.5 ≤ PM10).
+  `validate.py` uses it to reject bad rows with a reason, and `schemas.py`
+  turns the same rules into Pandera `DataFrameSchema`s that every loadable
+  batch must pass (`python -m pipeline.schemas` prints them).
 * **Two failure types.** A change in a response's structure or units stops the
   batch (`SchemaError`); invalid individual rows are stored in
   `rejected_records` with the reason, and the remaining rows still load.
-* **Two retry layers.** Fast HTTP retries (1 s, 2 s, 4 s; `Retry-After` honoured
-  for HTTP 429) inside extract, then Prefect task retries (2 × 60 s). Client
+* **Two retry layers.** Fast HTTP retries (up to 3 attempts, waiting 1 s then 2 s;
+  `Retry-After` honoured for HTTP 429) inside extract, then Prefect task retries (2 × 60 s). Client
   errors such as HTTP 400 are not retried.
 * **Job tracking.** Every source run is a row in `pipeline_runs` (status, row
   counts, error message, request URL).
@@ -163,14 +184,14 @@ python -m pipeline.flows serve
 3. Open-Meteo responses include future forecast hours; only hours up to the
    current time are stored.
 4. Earlier stored values are revised by the source (24 weather and 24 air-quality
-   hours from Stage 1 were corrected on the first pipeline run).
+   hours from Step 1 were corrected on the first pipeline run).
 5. Each API snaps the campus to a different model grid cell (about 3–6 km away).
 6. Timestamp conventions differ: weather and air quality in Riyadh local time,
    solar in UTC, flood as GMT dates.
 7. Flood river discharge is modelled for a grid cell in an arid area
-   (0.03–0.05 m³/s), not a gauge measurement.
-8. Real dust events produce very high PM10 (347 µg/m³ on 2026-12-01); validation
-   limits are wide enough to keep them.
+   (0.03–0.16 m³/s observed), not a gauge measurement.
+8. Extreme values occur in the real data (PM10 347 µg/m³ on 2026-12-01, consistent
+   with a dust episode); validation limits are wide enough to keep them.
 
 ## Data sources and licences
 
